@@ -6,6 +6,8 @@ An open-source skill for AI Agents (Claude Code, Codex, Cursor, Antigravity, etc
 
 > Solves the three most common pain points when letting AI draw architecture diagrams directly: **garbled text**, **isolated modules with no closed decision loop**, and the **compression paradox** of "too little text on a card to show the details, too much text and the canvas gets dirty."
 
+![Demo preview: interactive architecture diagram with clickable ELI5 overlays](./examples/demo-preview.gif)
+
 ---
 
 ## Core Features
