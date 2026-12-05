@@ -1,5 +1,7 @@
 # Model to Architecture Infographic
 
+[**简体中文**](./README.md) | [English](./README.en.md) | [日本語](./README.ja.md) | [한국어](./README.ko.md)
+
 一个面向 AI Agent（Claude Code、Codex、Cursor、Antigravity 等）的开源技能：将非结构化文档、系统设计、业务流程或方法论，通过 **「四维逻辑拆解 → 视觉生成 → 质量自检」** 工作流，稳定转化为 **ByteByteGo 风格的现代矢量技术架构信息图**。
 
 > 解决 AI 直接画架构图的三个常见痛点：**文字乱码**、**只有孤立模块没有判断闭环**、以及 **“卡片字少看不懂细节，字多画面又变脏”** 的压缩悖论。
@@ -94,7 +96,10 @@ model-to-architecture-infographic/
 │   ├── ai-customer-service.html      # 案例 2：AI 智能客服人机协同闭环（含双预览图）
 │   ├── longform-writing-sop.html     # 案例 3：深度长文写作 SOP 闭环（含双预览图）
 │   └── demo.html                     # 案例 4：双技能核心概念关系图（含双预览图）
-├── README.md
+├── README.md                         # 简体中文
+├── README.en.md                      # English
+├── README.ja.md                      # 日本語
+├── README.ko.md                      # 한국어
 └── LICENSE
 ```
 
