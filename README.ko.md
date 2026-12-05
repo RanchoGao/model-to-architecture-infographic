@@ -26,7 +26,7 @@ AI Agent(Claude Code, Codex, Cursor, Antigravity 등)를 위한 오픈소스 스
 
 ### 사례 1 · AI 엔지니어링: 「아키텍처 다이어그램 한 장으로 모든 AI Agent 이해하기」
 
-AI 개발자, 기술 블로거, 아키텍처 문서에 적합 — [인터랙티브 예시 열기 (ai-agent-architecture.html)](./examples/ai-agent-architecture.html)
+AI 개발자, 기술 블로거, 아키텍처 문서에 적합 — [인터랙티브 예시 열기 (ai-agent-architecture.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/ai-agent-architecture.html)
 
 | 깔끔한 정적 아키텍처 다이어그램(원클릭 2x PNG 내보내기) | 모듈을 클릭해 추가 설명 + 🧸 ELI5 오버레이 |
 | :---: | :---: |
@@ -34,7 +34,7 @@ AI 개발자, 기술 블로거, 아키텍처 문서에 적합 — [인터랙티�
 
 ### 사례 2 · B2B 비즈니스: 「AI 스마트 고객센터: 인간-AI 협업과 티켓 클로즈드 루프 아키텍처」
 
-프로덕트 매니저, 솔루션 아키텍트, 보고용 PPT에 적합 — [인터랙티브 예시 열기 (ai-customer-service.html)](./examples/ai-customer-service.html)
+프로덕트 매니저, 솔루션 아키텍트, 보고용 PPT에 적합 — [인터랙티브 예시 열기 (ai-customer-service.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/ai-customer-service.html)
 
 | 깔끔한 정적 아키텍처 다이어그램(원클릭 2x PNG 내보내기) | 다이아몬드 판단을 클릭해 추가 설명 + 🧸 ELI5 오버레이 |
 | :---: | :---: |
@@ -42,7 +42,7 @@ AI 개발자, 기술 블로거, 아키텍처 문서에 적합 — [인터랙티�
 
 ### 사례 3 · 콘텐츠와 방법론: 「고품질 심층 장문 글의 SOP 생산 클로즈드 루프」
 
-지식 창작자, 강사, PKM 사용자에 적합 — [인터랙티브 예시 열기 (longform-writing-sop.html)](./examples/longform-writing-sop.html)
+지식 창작자, 강사, PKM 사용자에 적합 — [인터랙티브 예시 열기 (longform-writing-sop.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/longform-writing-sop.html)
 
 | 깔끔한 정적 아키텍처 다이어그램(원클릭 2x PNG 내보내기) | 모듈을 클릭해 추가 설명 + 🧸 ELI5 오버레이 |
 | :---: | :---: |
@@ -50,7 +50,7 @@ AI 개발자, 기술 블로거, 아키텍처 문서에 적합 — [인터랙티�
 
 ### 사례 4 · 메타 사례: 「인포그래픽 × 인터랙티브 인지 랩: 두 스킬의 핵심 개념」
 
-이 스킬로 복잡한 개념과 프레임워크의 관계를 정리하는 방법을 보여줍니다 — [인터랙티브 예시 열기 (demo.html)](./examples/demo.html)
+이 스킬로 복잡한 개념과 프레임워크의 관계를 정리하는 방법을 보여줍니다 — [인터랙티브 예시 열기 (demo.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/demo.html)
 
 | 깔끔한 정적 아키텍처 다이어그램(원클릭 2x PNG 내보내기) | 모듈을 클릭해 추가 설명 + 🧸 ELI5 오버레이 |
 | :---: | :---: |

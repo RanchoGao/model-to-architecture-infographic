@@ -26,7 +26,7 @@ AI Agent（Claude Code、Codex、Cursor、Antigravity など）向けのオー�
 
 ### ケース1 · AI エンジニアリング：「1枚のアーキテクチャ図で AI Agent のすべてがわかる」
 
-AI 開発者、技術ブロガー、アーキテクチャドキュメント向け — [インタラクティブ例を開く (ai-agent-architecture.html)](./examples/ai-agent-architecture.html)
+AI 開発者、技術ブロガー、アーキテクチャドキュメント向け — [インタラクティブ例を開く (ai-agent-architecture.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/ai-agent-architecture.html)
 
 | クリーンな静的アーキテクチャ図（ワンクリックで 2x PNG 書き出し） | モジュールをクリックして補足説明＋🧸 ELI5 オーバーレイ |
 | :---: | :---: |
@@ -34,7 +34,7 @@ AI 開発者、技術ブロガー、アーキテクチャドキュメント向�
 
 ### ケース2 · B2B 業務：「AI スマートカスタマーサービス：人と AI の協働とチケットのクローズドループアーキテクチャ」
 
-プロダクトマネージャー、ソリューションアーキテクト、報告用 PPT 向け — [インタラクティブ例を開く (ai-customer-service.html)](./examples/ai-customer-service.html)
+プロダクトマネージャー、ソリューションアーキテクト、報告用 PPT 向け — [インタラクティブ例を開く (ai-customer-service.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/ai-customer-service.html)
 
 | クリーンな静的アーキテクチャ図（ワンクリックで 2x PNG 書き出し） | ひし形の判断をクリックして補足説明＋🧸 ELI5 オーバーレイ |
 | :---: | :---: |
@@ -42,7 +42,7 @@ AI 開発者、技術ブロガー、アーキテクチャドキュメント向�
 
 ### ケース3 · コンテンツと方法論：「高品質な長文記事の SOP 生産クローズドループ」
 
-ナレッジクリエイター、講師、PKM 愛好家向け — [インタラクティブ例を開く (longform-writing-sop.html)](./examples/longform-writing-sop.html)
+ナレッジクリエイター、講師、PKM 愛好家向け — [インタラクティブ例を開く (longform-writing-sop.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/longform-writing-sop.html)
 
 | クリーンな静的アーキテクチャ図（ワンクリックで 2x PNG 書き出し） | モジュールをクリックして補足説明＋🧸 ELI5 オーバーレイ |
 | :---: | :---: |
@@ -50,7 +50,7 @@ AI 開発者、技術ブロガー、アーキテクチャドキュメント向�
 
 ### ケース4 · メタケース：「情報図 × インタラクティブ認知ラボ：2つのスキルのコアコンセプト」
 
-本スキルで複雑な概念とフレームワークの関係を整理する方法を紹介します — [インタラクティブ例を開く (demo.html)](./examples/demo.html)
+本スキルで複雑な概念とフレームワークの関係を整理する方法を紹介します — [インタラクティブ例を開く (demo.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/demo.html)
 
 | クリーンな静的アーキテクチャ図（ワンクリックで 2x PNG 書き出し） | モジュールをクリックして補足説明＋🧸 ELI5 オーバーレイ |
 | :---: | :---: |

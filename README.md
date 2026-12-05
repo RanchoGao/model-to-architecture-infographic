@@ -25,28 +25,28 @@
 以下 4 个案例均由本技能按 **路线 B** 直接生成（单文件零依赖 HTML，双击即可打开交互与导出）：
 
 ### 案例 1 · AI 工程：《一张架构图，看懂所有 AI Agent 智能体》
-适合 AI 开发者、技术博主、架构文档 —— [打开交互示例 (ai-agent-architecture.html)](./examples/ai-agent-architecture.html)
+适合 AI 开发者、技术博主、架构文档 —— [打开交互示例 (ai-agent-architecture.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/ai-agent-architecture.html)
 
 | 纯净静态架构图（一键导出 2x PNG） | 点击模块查看补充说明 + 🧸 ELI5 浮层 |
 | :---: | :---: |
 | ![AI Agent 静态架构图](./examples/ai-agent-static.png) | ![AI Agent ELI5 浮层](./examples/ai-agent-eli5.png) |
 
 ### 案例 2 · B 端业务：《AI 智能客服：人机协同与工单闭环架构》
-适合产品经理、解决方案架构师、汇报 PPT —— [打开交互示例 (ai-customer-service.html)](./examples/ai-customer-service.html)
+适合产品经理、解决方案架构师、汇报 PPT —— [打开交互示例 (ai-customer-service.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/ai-customer-service.html)
 
 | 纯净静态架构图（一键导出 2x PNG） | 点击菱形判断查看补充说明 + 🧸 ELI5 浮层 |
 | :---: | :---: |
 | ![AI 智能客服静态架构图](./examples/ai-customer-service-static.png) | ![AI 智能客服 ELI5 浮层](./examples/ai-customer-service-eli5.png) |
 
 ### 案例 3 · 内容与方法论：《一篇高质量深度长文的 SOP 生产闭环》
-适合知识创作者、讲师、PKM 玩家 —— [打开交互示例 (longform-writing-sop.html)](./examples/longform-writing-sop.html)
+适合知识创作者、讲师、PKM 玩家 —— [打开交互示例 (longform-writing-sop.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/longform-writing-sop.html)
 
 | 纯净静态架构图（一键导出 2x PNG） | 点击模块查看补充说明 + 🧸 ELI5 浮层 |
 | :---: | :---: |
 | ![深度长文写作 SOP 静态架构图](./examples/longform-writing-sop-static.png) | ![深度长文写作 SOP ELI5 浮层](./examples/longform-writing-sop-eli5.png) |
 
 ### 案例 4 · 元案例：《信息图 × 交互认知实验室双技能核心概念》
-展示如何用本技能梳理复杂概念与框架关系 —— [打开交互示例 (demo.html)](./examples/demo.html)
+展示如何用本技能梳理复杂概念与框架关系 —— [打开交互示例 (demo.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/demo.html)
 
 | 纯净静态架构图（一键导出 2x PNG） | 点击模块查看补充说明 + 🧸 ELI5 浮层 |
 | :---: | :---: |

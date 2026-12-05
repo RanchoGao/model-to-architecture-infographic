@@ -26,7 +26,7 @@ All four cases below were generated directly by this skill using **Track B** (si
 
 ### Case 1 · AI Engineering: "One Architecture Diagram to Understand Every AI Agent"
 
-For AI developers, tech writers, and architecture docs — [Open the interactive example (ai-agent-architecture.html)](./examples/ai-agent-architecture.html)
+For AI developers, tech writers, and architecture docs — [Open the interactive example (ai-agent-architecture.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/ai-agent-architecture.html)
 
 | Clean static architecture diagram (one-click 2x PNG export) | Click a module to see extra notes + 🧸 ELI5 overlay |
 | :---: | :---: |
@@ -34,7 +34,7 @@ For AI developers, tech writers, and architecture docs — [Open the interactive
 
 ### Case 2 · B2B Business: "AI Customer Service: Human-AI Collaboration and Ticket Closed-Loop Architecture"
 
-For product managers, solution architects, and presentation decks — [Open the interactive example (ai-customer-service.html)](./examples/ai-customer-service.html)
+For product managers, solution architects, and presentation decks — [Open the interactive example (ai-customer-service.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/ai-customer-service.html)
 
 | Clean static architecture diagram (one-click 2x PNG export) | Click a decision diamond to see extra notes + 🧸 ELI5 overlay |
 | :---: | :---: |
@@ -42,7 +42,7 @@ For product managers, solution architects, and presentation decks — [Open the 
 
 ### Case 3 · Content and Methodology: "The SOP Production Loop for a High-Quality Long-Form Article"
 
-For knowledge creators, instructors, and PKM enthusiasts — [Open the interactive example (longform-writing-sop.html)](./examples/longform-writing-sop.html)
+For knowledge creators, instructors, and PKM enthusiasts — [Open the interactive example (longform-writing-sop.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/longform-writing-sop.html)
 
 | Clean static architecture diagram (one-click 2x PNG export) | Click a module to see extra notes + 🧸 ELI5 overlay |
 | :---: | :---: |
@@ -50,7 +50,7 @@ For knowledge creators, instructors, and PKM enthusiasts — [Open the interacti
 
 ### Case 4 · Meta Case: "Infographic × Interactive Cognition Lab: Core Concepts of Two Skills"
 
-Shows how to use this skill to map out complex concepts and framework relationships — [Open the interactive example (demo.html)](./examples/demo.html)
+Shows how to use this skill to map out complex concepts and framework relationships — [Open the interactive example (demo.html)](https://ranchogao.github.io/model-to-architecture-infographic/examples/demo.html)
 
 | Clean static architecture diagram (one-click 2x PNG export) | Click a module to see extra notes + 🧸 ELI5 overlay |
 | :---: | :---: |
