@@ -18,13 +18,37 @@
 
 ---
 
-## 效果预览
+## 效果预览与典型案例画廊
 
-可直接下载并在浏览器双击打开体验示例：[examples/demo.html](./examples/demo.html)
+以下 4 个案例均由本技能按 **路线 B** 直接生成（单文件零依赖 HTML，双击即可打开交互与导出）：
+
+### 案例 1 · AI 工程：《一张架构图，看懂所有 AI Agent 智能体》
+适合 AI 开发者、技术博主、架构文档 —— [打开交互示例 (ai-agent-architecture.html)](./examples/ai-agent-architecture.html)
 
 | 纯净静态架构图（一键导出 2x PNG） | 点击模块查看补充说明 + 🧸 ELI5 浮层 |
 | :---: | :---: |
-| ![纯净静态架构图](./examples/preview-static.png) | ![点击查看 ELI5 浮层](./examples/preview-eli5.png) |
+| ![AI Agent 静态架构图](./examples/ai-agent-static.png) | ![AI Agent ELI5 浮层](./examples/ai-agent-eli5.png) |
+
+### 案例 2 · B 端业务：《AI 智能客服：人机协同与工单闭环架构》
+适合产品经理、解决方案架构师、汇报 PPT —— [打开交互示例 (ai-customer-service.html)](./examples/ai-customer-service.html)
+
+| 纯净静态架构图（一键导出 2x PNG） | 点击菱形判断查看补充说明 + 🧸 ELI5 浮层 |
+| :---: | :---: |
+| ![AI 智能客服静态架构图](./examples/ai-customer-service-static.png) | ![AI 智能客服 ELI5 浮层](./examples/ai-customer-service-eli5.png) |
+
+### 案例 3 · 内容与方法论：《一篇高质量深度长文的 SOP 生产闭环》
+适合知识创作者、讲师、PKM 玩家 —— [打开交互示例 (longform-writing-sop.html)](./examples/longform-writing-sop.html)
+
+| 纯净静态架构图（一键导出 2x PNG） | 点击模块查看补充说明 + 🧸 ELI5 浮层 |
+| :---: | :---: |
+| ![深度长文写作 SOP 静态架构图](./examples/longform-writing-sop-static.png) | ![深度长文写作 SOP ELI5 浮层](./examples/longform-writing-sop-eli5.png) |
+
+### 案例 4 · 元案例：《信息图 × 交互认知实验室双技能核心概念》
+展示如何用本技能梳理复杂概念与框架关系 —— [打开交互示例 (demo.html)](./examples/demo.html)
+
+| 纯净静态架构图（一键导出 2x PNG） | 点击模块查看补充说明 + 🧸 ELI5 浮层 |
+| :---: | :---: |
+| ![双技能核心概念静态架构图](./examples/preview-static.png) | ![双技能核心概念 ELI5 浮层](./examples/preview-eli5.png) |
 
 ---
 
@@ -66,7 +90,10 @@ model-to-architecture-infographic/
 │   ├── image-prompt-template.md      # 路线 A：8 色职能映射表与 AI 绘图提示词模板
 │   └── svg-html-spec.md              # 路线 B：Design Tokens、矢量规范与表里分层 ELI5 浮层规范
 ├── examples/
-│   └── demo.html                     # 可双击打开的成品示例（支持点击看 ELI5 与一键导出）
+│   ├── ai-agent-architecture.html    # 案例 1：AI Agent 智能体通用架构（含双预览图）
+│   ├── ai-customer-service.html      # 案例 2：AI 智能客服人机协同闭环（含双预览图）
+│   ├── longform-writing-sop.html     # 案例 3：深度长文写作 SOP 闭环（含双预览图）
+│   └── demo.html                     # 案例 4：双技能核心概念关系图（含双预览图）
 ├── README.md
 └── LICENSE
 ```

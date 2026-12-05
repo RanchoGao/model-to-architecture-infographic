@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 智能客服：人机协同与工单闭环架构</title>
+  <style>
+    :root {
+      --bg-page: #f3f4f6;
+      --bg-canvas: #ffffff;
+      --text-primary: #1f2937;
+      --text-secondary: #4b5563;
+      --eli5-bg: #fef9ec;
+      --eli5-border: #d97706;
+      --eli5-ink: #5c3d08;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    body.clean-mode { padding: 0; background: #ffffff; }
+    body.clean-mode .toolbar { display: none !important; }
+    body.clean-mode .canvas-wrap { box-shadow: none; border: none; border-radius: 0; }
+
+    .toolbar {
+      width: 100%;
+      max-width: 1000px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 10px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .toolbar-info {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .toolbar-actions { display: flex; gap: 10px; }
+
+    button {
+      appearance: none;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #1f2937;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover { background: #f9fafb; border-color: #9ca3af; }
+    button.primary { background: #1f2937; border-color: #1f2937; color: #ffffff; }
+    button.primary:hover { background: #111827; }
+
+    .canvas-wrap {
+      width: 100%;
+      max-width: 1000px;
+      background: var(--bg-canvas);
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+    }
+
+    svg#archSvg { display: block; width: 100%; height: auto; background: #ffffff; }
+
+    .interactive-node { cursor: pointer; transition: opacity 0.15s ease; }
+    .interactive-node:hover { opacity: 0.92; }
+    .interactive-node:focus { outline: none; }
+    .interactive-node.is-selected rect:first-of-type,
+    .interactive-node.is-selected polygon { stroke-width: 2.6; stroke: #1d4ed8; }
+
+    .detail-popover {
+      position: fixed;
+      z-index: 1000;
+      width: min(390px, calc(100vw - 28px));
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.16);
+      padding: 18px 20px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .detail-popover.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .popover-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+    .popover-tag { display: inline-block; font-size: 11px; font-weight: 700; color: #1d4ed8; background: #eff6ff; padding: 2px 8px; border-radius: 999px; margin-bottom: 6px; }
+    .popover-title { margin: 0; font-size: 16px; font-weight: 700; color: #111827; line-height: 1.35; }
+    .popover-close { border: none; background: #f3f4f6; color: #4b5563; width: 28px; height: 28px; padding: 0; border-radius: 8px; font-size: 16px; line-height: 1; flex-shrink: 0; }
+    .popover-section-label { font-size: 12px; font-weight: 700; color: #6b7280; margin: 0 0 4px; }
+    .popover-usage { margin: 0 0 14px; font-size: 13.5px; line-height: 1.65; color: #1f2937; }
+    .popover-eli5 { background: var(--eli5-bg); border-left: 3px solid var(--eli5-border); border-radius: 8px; padding: 11px 13px; margin-bottom: 10px; font-size: 13.5px; line-height: 1.65; color: var(--eli5-ink); }
+    .popover-eli5 strong { display: block; margin-bottom: 3px; font-size: 12.5px; }
+    .popover-boundary { font-size: 12.5px; line-height: 1.6; color: #4b5563; background: #f8fafc; border-radius: 8px; padding: 9px 12px; margin: 0; }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .toolbar, .detail-popover { display: none !important; }
+      .canvas-wrap { box-shadow: none; border: none; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-info">
+      <span class="badge">案例 02 · B 端业务</span>
+      <span>点击图中任意模块、菱形或支撑层，可查看<strong>补充说明 + 🧸 5岁版解释</strong>；导出时仅输出纯净画布</span>
+    </div>
+    <div class="toolbar-actions">
+      <button id="btnDownloadSvg">下载 SVG</button>
+      <button id="btnDownloadPng" class="primary">导出 2x 高清 PNG</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <svg id="archSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1320" width="1000" height="1320">
+      <defs>
+        <style>
+          .title { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 26px; font-weight: 800; fill: #111827; }
+          .subtitle { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 13.5px; font-weight: 400; fill: #4b5563; }
+          .card-title { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 15.5px; font-weight: 700; fill: #111827; }
+          .sub-title { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 12.5px; font-weight: 700; fill: #1f2937; }
+          .sub-desc { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 11.5px; font-weight: 400; fill: #4b5563; }
+          .v-label { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+          .diamond-text { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 700; fill: #92400e; text-anchor: middle; }
+          .edge-label { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 11.5px; font-weight: 700; fill: #374151; text-anchor: middle; }
+          .legend-text { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 11.5px; fill: #4b5563; }
+          .pill-text { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 700; fill: #1f2937; text-anchor: middle; }
+        </style>
+        <filter id="cardShadow" x="-6%" y="-6%" width="112%" height="114%">
+          <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.06" />
+        </filter>
+        <marker id="arrow-solid" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569" />
+        </marker>
+        <marker id="arrow-dashed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#9ca3af" />
+        </marker>
+        <marker id="arrow-feedback" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#d97706" />
+        </marker>
+      </defs>
+
+      <rect x="0" y="0" width="1000" height="1320" fill="#ffffff" />
+
+      <!-- 元信息 -->
+      <text x="36" y="54" class="title">AI 智能客服：人机协同与工单闭环架构</text>
+      <text x="36" y="82" class="subtitle">兼顾高自动化解决率、零合规事故与复杂诉求无缝转人工的企业级业务架构</text>
+
+      <g transform="translate(682, 92)">
+        <line x1="0" y1="8" x2="28" y2="8" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+        <text x="36" y="12" class="legend-text">会话 / 工单流</text>
+        <line x1="128" y1="8" x2="156" y2="8" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" />
+        <text x="164" y="12" class="legend-text">风控 / SLA 监控</text>
+      </g>
+      <line x1="36" y1="112" x2="964" y2="112" stroke="#e5e7eb" stroke-width="1" />
+
+      <!-- 左侧全局风控竖条 -->
+      <g id="layer-left-governance" class="interactive-node" data-node="left_governance" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="36" y="136" width="118" height="984" rx="12" ry="12" fill="#ffffff" stroke="#fed7aa" stroke-width="1.5" />
+        <path d="M 48 136 L 68 136 L 68 1120 L 48 1120 Q 36 1120 36 1108 L 36 148 Q 36 136 48 136 Z" fill="#ea580c" />
+        <text x="52" y="520" class="v-label">
+          <tspan x="52" dy="0">合</tspan>
+          <tspan x="52" dy="22">规</tspan>
+          <tspan x="52" dy="22">风</tspan>
+          <tspan x="52" dy="22">控</tspan>
+          <tspan x="52" dy="22">与</tspan>
+          <tspan x="52" dy="22">红</tspan>
+          <tspan x="52" dy="22">线</tspan>
+          <tspan x="52" dy="22">拦</tspan>
+          <tspan x="52" dy="22">截</tspan>
+        </text>
+
+        <rect x="76" y="198" width="70" height="114" rx="8" fill="#fff7ed" />
+        <text x="111" y="226" class="sub-title" text-anchor="middle">隐私脱敏</text>
+        <text x="111" y="244" class="sub-title" text-anchor="middle">身份核验</text>
+        <text x="111" y="268" class="sub-desc" text-anchor="middle">手机号打码</text>
+        <text x="111" y="285" class="sub-desc" text-anchor="middle">实名校验</text>
+        <text x="111" y="302" class="sub-desc" text-anchor="middle">防越权查询</text>
+
+        <rect x="76" y="366" width="70" height="114" rx="8" fill="#fff7ed" />
+        <text x="111" y="394" class="sub-title" text-anchor="middle">违禁承诺</text>
+        <text x="111" y="412" class="sub-title" text-anchor="middle">实时拦截</text>
+        <text x="111" y="436" class="sub-desc" text-anchor="middle">防胡乱赔付</text>
+        <text x="111" y="453" class="sub-desc" text-anchor="middle">敏感词过滤</text>
+        <text x="111" y="470" class="sub-desc" text-anchor="middle">话术合规检</text>
+
+        <rect x="76" y="676" width="70" height="114" rx="8" fill="#fff7ed" />
+        <text x="111" y="704" class="sub-title" text-anchor="middle">高怒预警</text>
+        <text x="111" y="722" class="sub-title" text-anchor="middle">直通人工</text>
+        <text x="111" y="746" class="sub-desc" text-anchor="middle">投诉关键词</text>
+        <text x="111" y="763" class="sub-desc" text-anchor="middle">VIP 优先队</text>
+        <text x="111" y="780" class="sub-desc" text-anchor="middle">防舆情升级</text>
+
+        <rect x="76" y="858" width="70" height="114" rx="8" fill="#fff7ed" />
+        <text x="111" y="886" class="sub-title" text-anchor="middle">大额资金</text>
+        <text x="111" y="904" class="sub-title" text-anchor="middle">二次复核</text>
+        <text x="111" y="928" class="sub-desc" text-anchor="middle">退款限额</text>
+        <text x="111" y="945" class="sub-desc" text-anchor="middle">主管审批</text>
+        <text x="111" y="962" class="sub-desc" text-anchor="middle">全量留痕</text>
+      </g>
+
+      <!-- 入口输入 -->
+      <g id="node-input" filter="url(#cardShadow)">
+        <rect x="235" y="136" width="320" height="40" rx="20" ry="20" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" />
+        <text x="395" y="161" class="pill-text">输入：App / 小程序 / 微信 / 电话客户咨询</text>
+      </g>
+
+      <!-- 模块 1：多端接入 -->
+      <g id="card-1" class="interactive-node" data-node="card_1" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="190" y="202" width="410" height="126" rx="12" ry="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+        <path d="M 202 202 L 222 202 L 222 328 L 202 328 Q 190 328 190 316 L 190 214 Q 190 202 202 202 Z" fill="#64748b" />
+        <text x="206" y="242" class="v-label">
+          <tspan x="206" dy="0">多</tspan>
+          <tspan x="206" dy="18">端</tspan>
+          <tspan x="206" dy="18">接</tspan>
+          <tspan x="206" dy="18">入</tspan>
+        </text>
+        <g transform="translate(234, 214)" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="4" width="16" height="12" rx="2" />
+          <path d="M 2 7 l 8 5 l 8 -5" />
+        </g>
+        <text x="262" y="230" class="card-title">1. 全渠道接入与上下文归集</text>
+
+        <rect x="234" y="242" width="172" height="34" rx="7" fill="#f1f5f9" />
+        <text x="244" y="263" class="sub-title">渠道统一网关</text>
+        <text x="326" y="263" class="sub-desc">图文/语音</text>
+
+        <rect x="414" y="242" width="174" height="34" rx="7" fill="#f1f5f9" />
+        <text x="424" y="263" class="sub-title">订单画像拉取</text>
+        <text x="506" y="263" class="sub-desc">会员/近单</text>
+
+        <rect x="234" y="284" width="354" height="32" rx="7" fill="#f1f5f9" />
+        <text x="244" y="304" class="sub-title">会话上下文：</text>
+        <text x="322" y="304" class="sub-desc">自动关联最近订单、物流状态与历史沟通记录</text>
+      </g>
+
+      <!-- 模块 2：意图与检索中枢 -->
+      <g id="card-2" class="interactive-node" data-node="card_2" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="190" y="356" width="410" height="148" rx="12" ry="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" />
+        <path d="M 202 356 L 222 356 L 222 504 L 202 504 Q 190 504 190 492 L 190 368 Q 190 356 202 356 Z" fill="#2563eb" />
+        <text x="206" y="406" class="v-label">
+          <tspan x="206" dy="0">意</tspan>
+          <tspan x="206" dy="18">图</tspan>
+          <tspan x="206" dy="18">中</tspan>
+          <tspan x="206" dy="18">枢</tspan>
+        </text>
+        <g transform="translate(234, 368)" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="9" cy="9" r="6" />
+          <line x1="13.5" y1="13.5" x2="17" y2="17" />
+        </g>
+        <text x="262" y="384" class="card-title">2. 意图识别与智能问答中枢</text>
+
+        <rect x="234" y="396" width="354" height="28" rx="7" fill="#eff6ff" />
+        <text x="244" y="414" class="sub-title">意图与情绪打分：</text>
+        <text x="346" y="414" class="sub-desc">区分售前咨询、售后退款与高怒投诉</text>
+
+        <rect x="234" y="430" width="354" height="28" rx="7" fill="#eff6ff" />
+        <text x="244" y="448" class="sub-title">混合检索（RAG）：</text>
+        <text x="348" y="448" class="sub-desc">关键词 + 向量召回最新规则与商品政策</text>
+
+        <rect x="234" y="464" width="354" height="28" rx="7" fill="#eff6ff" />
+        <text x="244" y="482" class="sub-title">置信度评估：</text>
+        <text x="322" y="482" class="sub-desc">对生成答案打分，低把握绝不强行胡答</text>
+      </g>
+
+      <!-- 模块 3：动态知识库 -->
+      <g id="card-3" class="interactive-node" data-node="card_3" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="668" y="356" width="296" height="148" rx="12" ry="12" fill="#ffffff" stroke="#99f6e4" stroke-width="1.5" />
+        <path d="M 680 356 L 700 356 L 700 504 L 680 504 Q 668 504 668 492 L 668 368 Q 668 356 680 356 Z" fill="#0d9488" />
+        <text x="684" y="406" class="v-label">
+          <tspan x="684" dy="0">知</tspan>
+          <tspan x="684" dy="18">识</tspan>
+          <tspan x="684" dy="18">资</tspan>
+          <tspan x="684" dy="18">产</tspan>
+        </text>
+        <g transform="translate(712, 368)" fill="none" stroke="#0d9488" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 4 4 h 10 a 2 2 0 0 1 2 2 v 10 h -12 z" />
+          <line x1="7" y1="8" x2="13" y2="8" />
+          <line x1="7" y1="12" x2="11" y2="12" />
+        </g>
+        <text x="738" y="384" class="card-title">3. 动态知识库与话术库</text>
+
+        <rect x="712" y="396" width="240" height="28" rx="7" fill="#f0fdfa" />
+        <text x="722" y="414" class="sub-title">官方政策：</text>
+        <text x="784" y="414" class="sub-desc">售后条款 / 活动规则 / FAQ</text>
+
+        <rect x="712" y="430" width="240" height="28" rx="7" fill="#f0fdfa" />
+        <text x="722" y="448" class="sub-title">标准话术：</text>
+        <text x="784" y="448" class="sub-desc">合规安抚模板与引导脚本</text>
+
+        <rect x="712" y="464" width="240" height="28" rx="7" fill="#f0fdfa" />
+        <text x="722" y="482" class="sub-title">人工回流：</text>
+        <text x="784" y="482" class="sub-desc">高频新问题自动沉淀入库</text>
+      </g>
+
+      <!-- 菱形判断 1 -->
+      <g id="diamond-1" class="interactive-node" data-node="diamond_1" tabindex="0" role="button" filter="url(#cardShadow)">
+        <polygon points="395,534 505,578 395,622 285,578" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" />
+        <text x="395" y="574" class="diamond-text">AI 置信度</text>
+        <text x="395" y="592" class="diamond-text">是否达标？</text>
+      </g>
+
+      <!-- 输出 A -->
+      <g id="output-a" class="interactive-node" data-node="output_a" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="668" y="532" width="296" height="92" rx="12" ry="12" fill="#f8fafc" stroke="#2563eb" stroke-width="1.8" />
+        <text x="686" y="558" class="card-title" fill="#1d4ed8">输出 A：AI 秒级自助解决</text>
+        <text x="686" y="582" class="sub-desc">• 7×24h 直接解答并附操作卡片，自动闭环</text>
+        <text x="686" y="604" class="sub-desc">• 承接 70%+ 高频标准咨询，大幅降本</text>
+      </g>
+
+      <!-- 模块 4：人机协同台 -->
+      <g id="card-4" class="interactive-node" data-node="card_4" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="190" y="662" width="410" height="148" rx="12" ry="12" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.5" />
+        <path d="M 202 662 L 222 662 L 222 810 L 202 810 Q 190 810 190 798 L 190 674 Q 190 662 202 662 Z" fill="#7c3aed" />
+        <text x="206" y="712" class="v-label">
+          <tspan x="206" dy="0">人</tspan>
+          <tspan x="206" dy="18">机</tspan>
+          <tspan x="206" dy="18">协</tspan>
+          <tspan x="206" dy="18">同</tspan>
+        </text>
+        <g transform="translate(234, 674)" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="8" cy="7" r="3" />
+          <path d="M 3 16 c 0 -3 2.5 -4.5 5 -4.5 s 5 1.5 5 4.5" />
+          <path d="M 14 7 l 3 3 l -3 3" />
+        </g>
+        <text x="262" y="690" class="card-title">4. 智能路由与人机协同坐席台</text>
+
+        <rect x="234" y="702" width="354" height="28" rx="7" fill="#f5f3ff" />
+        <text x="244" y="720" class="sub-title">技能组路由：</text>
+        <text x="322" y="720" class="sub-desc">按业务线与紧急度精准派单给对应坐席</text>
+
+        <rect x="234" y="736" width="354" height="28" rx="7" fill="#f5f3ff" />
+        <text x="244" y="754" class="sub-title">无缝上下文交接：</text>
+        <text x="346" y="754" class="sub-desc">自动生成 3 行前情摘要，客户不用复述</text>
+
+        <rect x="234" y="770" width="354" height="28" rx="7" fill="#f5f3ff" />
+        <text x="244" y="788" class="sub-title">Copilot 辅助：</text>
+        <text x="330" y="788" class="sub-desc">实时推荐核查步骤与回复草稿，提效 50%</text>
+      </g>
+
+      <!-- 模块 5：业务履约 -->
+      <g id="card-5" class="interactive-node" data-node="card_5" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="190" y="844" width="410" height="148" rx="12" ry="12" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5" />
+        <path d="M 202 844 L 222 844 L 222 992 L 202 992 Q 190 992 190 980 L 190 856 Q 190 844 202 844 Z" fill="#16a34a" />
+        <text x="206" y="894" class="v-label">
+          <tspan x="206" dy="0">工</tspan>
+          <tspan x="206" dy="18">单</tspan>
+          <tspan x="206" dy="18">履</tspan>
+          <tspan x="206" dy="18">约</tspan>
+        </text>
+        <g transform="translate(234, 856)" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="14" height="14" rx="2" />
+          <path d="M 6.5 10 l 2.5 2.5 l 4.5 -5" />
+        </g>
+        <text x="262" y="872" class="card-title">5. 业务动作执行与跨部门工单</text>
+
+        <rect x="234" y="884" width="354" height="28" rx="7" fill="#f0fdf4" />
+        <text x="244" y="902" class="sub-title">业务系统联动：</text>
+        <text x="334" y="902" class="sub-desc">一键触发退款、补发、改地址、查物流</text>
+
+        <rect x="234" y="918" width="354" height="28" rx="7" fill="#f0fdf4" />
+        <text x="244" y="936" class="sub-title">跨部门流转：</text>
+        <text x="322" y="936" class="sub-desc">复杂异常自动建工单流转仓储 / 研发处理</text>
+
+        <rect x="234" y="952" width="354" height="28" rx="7" fill="#f0fdf4" />
+        <text x="244" y="970" class="sub-title">结果通知回访：</text>
+        <text x="334" y="970" class="sub-desc">同步处理进度并触发满意度（CSAT）评价</text>
+      </g>
+
+      <!-- 右侧核心注释 -->
+      <g id="side-note">
+        <rect x="698" y="694" width="266" height="198" rx="12" ry="12" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2" stroke-dasharray="5,4" />
+        <text x="716" y="722" class="sub-title" fill="#92400e">智能客服不“人工智障”的秘诀</text>
+        <text x="716" y="748" class="sub-desc" fill="#78350f">1. 敢于说不知道：置信度低或客户</text>
+        <text x="730" y="766" class="sub-desc" fill="#78350f">生气时立刻转人工，绝不兜圈子。</text>
+        <text x="716" y="794" class="sub-desc" fill="#78350f">2. 交接带摘要：AI 把前情压缩给</text>
+        <text x="730" y="812" class="sub-desc" fill="#78350f">坐席，彻底消灭“请再说一遍”。</text>
+        <text x="716" y="840" class="sub-desc" fill="#78350f">3. 越用越聪明：人工解决的新 case</text>
+        <text x="730" y="858" class="sub-desc" fill="#78350f">自动回流知识库，下次 AI 就会了。</text>
+      </g>
+
+      <!-- 菱形判断 2 -->
+      <g id="diamond-2" class="interactive-node" data-node="diamond_2" tabindex="0" role="button" filter="url(#cardShadow)">
+        <polygon points="395,1026 505,1070 395,1114 285,1070" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" />
+        <text x="395" y="1066" class="diamond-text">客户问题</text>
+        <text x="395" y="1084" class="diamond-text">彻底解决？</text>
+      </g>
+
+      <!-- 输出 B -->
+      <g id="output-b" class="interactive-node" data-node="output_b" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="668" y="1024" width="296" height="92" rx="12" ry="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8" />
+        <text x="686" y="1050" class="card-title" fill="#15803d">输出 B：工单归档与知识反哺</text>
+        <text x="686" y="1074" class="sub-desc">• 结案归档并发送客户满意度确认</text>
+        <text x="686" y="1096" class="sub-desc">• 提炼优质人工解法回流知识库，形成飞轮</text>
+      </g>
+
+      <!-- 底部全局支撑横条 -->
+      <g id="layer-bottom-infra" class="interactive-node" data-node="bottom_infra" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="36" y="1164" width="928" height="118" rx="12" ry="12" fill="#ffffff" stroke="#fed7aa" stroke-width="1.5" />
+        <path d="M 48 1164 L 952 1164 Q 964 1164 964 1176 L 964 1196 L 36 1196 L 36 1176 Q 36 1164 48 1164 Z" fill="#b45309" />
+        <text x="500" y="1185" class="v-label">服务质量监控与 SLA 运营底座（Quality, SLA &amp; Analytics）</text>
+
+        <rect x="52" y="1208" width="214" height="60" rx="8" fill="#fef6ee" />
+        <text x="64" y="1230" class="sub-title">响应 SLA 监控</text>
+        <text x="64" y="1250" class="sub-desc">首响时长 · 排队预警 · 解决率</text>
+
+        <rect x="280" y="1208" width="214" height="60" rx="8" fill="#fef6ee" />
+        <text x="292" y="1230" class="sub-title">满意度与质检大盘</text>
+        <text x="292" y="1250" class="sub-desc">CSAT 评分 · AI 幻觉率自动抽检</text>
+
+        <rect x="508" y="1208" width="214" height="60" rx="8" fill="#fef6ee" />
+        <text x="520" y="1230" class="sub-title">知识缺口聚类</text>
+        <text x="520" y="1250" class="sub-desc">自动识别高频未答问题，驱动补库</text>
+
+        <rect x="736" y="1208" width="212" height="60" rx="8" fill="#fef6ee" />
+        <text x="748" y="1230" class="sub-title">会话全量审计</text>
+        <text x="748" y="1250" class="sub-desc">合规存档与客诉溯源回放</text>
+      </g>
+
+      <!-- 主流程连线 -->
+      <line x1="395" y1="176" x2="395" y2="200" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <line x1="395" y1="328" x2="395" y2="354" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <line x1="602" y1="430" x2="666" y2="430" stroke="#0d9488" stroke-width="1.8" marker-start="url(#arrow-solid)" marker-end="url(#arrow-solid)" />
+      <rect x="610" y="407" width="48" height="18" rx="4" fill="#ffffff" />
+      <text x="634" y="420" class="edge-label" fill="#0d9488">检索召回</text>
+
+      <line x1="395" y1="504" x2="395" y2="532" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <line x1="505" y1="578" x2="666" y2="578" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <rect x="564" y="566" width="32" height="22" rx="11" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" />
+      <text x="580" y="581" class="edge-label" fill="#1d4ed8">是</text>
+
+      <line x1="395" y1="622" x2="395" y2="660" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <rect x="336" y="630" width="118" height="20" rx="10" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1" />
+      <text x="395" y="644" class="edge-label" fill="#6d28d9">否 · 无缝转人工</text>
+
+      <line x1="395" y1="810" x2="395" y2="842" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <line x1="395" y1="992" x2="395" y2="1024" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <line x1="505" y1="1070" x2="666" y2="1070" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <rect x="564" y="1058" width="32" height="22" rx="11" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1" />
+      <text x="580" y="1073" class="edge-label" fill="#15803d">是</text>
+
+      <!-- 升级跟进反馈箭头 -->
+      <path d="M 450 1048 L 634 1048 Q 646 1048 646 1036 L 646 748 Q 646 736 634 736 L 602 736"
+            fill="none" stroke="#d97706" stroke-width="1.8" marker-end="url(#arrow-feedback)" />
+      <rect x="614" y="886" width="66" height="40" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1" />
+      <text x="647" y="903" class="edge-label" fill="#b45309">否 · 升级</text>
+      <text x="647" y="919" class="edge-label" fill="#b45309">专家跟进</text>
+
+      <!-- 全局约束与底座虚线 -->
+      <line x1="154" y1="265" x2="188" y2="265" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" />
+      <line x1="154" y1="430" x2="188" y2="430" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" />
+      <line x1="154" y1="736" x2="188" y2="736" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" />
+      <line x1="154" y1="918" x2="188" y2="918" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" />
+      <line x1="395" y1="1164" x2="395" y2="1116" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" />
+      <line x1="816" y1="1164" x2="816" y2="1118" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" />
+      <rect x="774" y="1130" width="84" height="20" rx="6" fill="#ffffff" />
+      <text x="816" y="1144" class="edge-label" fill="#b45309">质检与复盘</text>
+    </svg>
+  </div>
+
+  <div id="detailPopover" class="detail-popover" role="dialog" aria-modal="false" aria-hidden="true">
+    <div class="popover-header">
+      <div>
+        <span id="popTag" class="popover-tag">分类</span>
+        <h3 id="popTitle" class="popover-title">标题</h3>
+      </div>
+      <button id="popClose" class="popover-close" aria-label="关闭">×</button>
+    </div>
+    <p class="popover-section-label">补充使用说明</p>
+    <p id="popUsage" class="popover-usage"></p>
+    <div class="popover-eli5">
+      <strong>🧸 5岁版（ELI5）</strong>
+      <span id="popEli5"></span>
+    </div>
+    <p id="popBoundary" class="popover-boundary"></p>
+  </div>
+
+  <script>
+    const NODE_DETAILS = {
+      card_1: {
+        title: "1. 全渠道接入与上下文归集",
+        tag: "多端接入 · 统一入口",
+        usage: "无论客户从 App、小程序、微信还是电话进来，都统一汇总到同一会话流，并在开场前自动拉出会员等级、最近订单和物流状态，免去客户反复报订单号。",
+        eli5: "就像老熟人一进店，店员还没开口就已经知道他昨天买了什么、住哪条街。",
+        boundary: "别误会：拉取历史订单前必须做好身份核验与权限隔离，防止别人冒充查单。"
+      },
+      card_2: {
+        title: "2. 意图识别与智能问答中枢",
+        tag: "意图与 RAG · 核心判断",
+        usage: "同时做三件事：判断客户到底想干嘛、识别客户是不是已经生气、去企业知识库里精准检索对应政策并生成带置信度评分的草稿答案。",
+        eli5: "就像医院导诊台的资深护士，听两句话就能分清你是感冒开药、还是急诊外伤。",
+        boundary: "别误会：单靠纯大模型自由发挥极易编造售后政策，必须严格绑定企业知识库 RAG 证据。"
+      },
+      card_3: {
+        title: "3. 动态知识库与话术库",
+        tag: "知识资产 · 活水底座",
+        usage: "存放最新商品说明、退换货规则与合规安抚话术；最关键的是建立“人工解决 → 自动提炼新 FAQ → 回流审核入库”的闭环，让知识库不再过期。",
+        eli5: "就像一家店的“店规活页本”，每次遇到没见过的新情况，处理完就补写一页夹进去。",
+        boundary: "别误会：过期的促销规则如果不及时下线，会比“没有知识库”更容易引发客诉。"
+      },
+      diamond_1: {
+        title: "判断 1：AI 置信度是否达标？",
+        tag: "人机分流阀 · 体验生命线",
+        usage: "只有同时满足“知识库命中证据充分 + 置信度高于阈值 + 客户情绪平稳”时，才由 AI 直接回复；只要有一项不达标，立刻无缝转人工。",
+        eli5: "这道题 100% 会做就自己写，只要有一点拿不准，马上举手叫老师，绝不瞎蒙。",
+        boundary: "别误会：强行追求 95% 机器人拦截率反而会激怒客户，合理的“果断转人工”才是高满意度秘诀。"
+      },
+      output_a: {
+        title: "输出 A：AI 秒级自助解决",
+        tag: "自动化闭环 · 降本主力",
+        usage: "针对查物流、开发票、改密码、常见问题等 70%+ 高频标准诉求，秒级给出准确回复并附带快捷操作按钮，客户点一下即可完成自助解决。",
+        eli5: "就像超市的自助结账机，买瓶水扫一下码 3 秒走人，不用排人工长队。",
+        boundary: "别误会：自助解决后仍需保留显眼的“转人工”出口，避免客户被困在机器人循环里。"
+      },
+      card_4: {
+        title: "4. 智能路由与人机协同坐席台",
+        tag: "人机协同 · 坐席提效",
+        usage: "转人工时根据问题类型精准分派到对应技能组，同时由 AI 自动生成 3 行前情摘要和建议回复草稿，坐席一眼看懂前因后果，直接微调发送。",
+        eli5: "交接班时，上一位同事已经把事情写成了三行便利贴贴在桌上，接班的人不用再把客户问一遍。",
+        boundary: "别误会：Copilot 给出的建议草稿需由人工审核点击发送，避免把 AI 幻觉直接发给高敏感客户。"
+      },
+      card_5: {
+        title: "5. 业务动作执行与跨部门工单",
+        tag: "工单履约 · 真正办事",
+        usage: "客服不只是嘴上安抚，而是直接联动后台执行退款、补发、改地址等动作；涉及仓储核查或研发修 Bug 时，自动创建跨部门工单追踪到闭环。",
+        eli5: "不只是说“不好意思马上查”，而是当场帮你把新快递单打出来、把退款退回原账户。",
+        boundary: "别误会：跨部门工单必须设超时提醒（SLA），否则很容易石沉大海引发二次投诉。"
+      },
+      diamond_2: {
+        title: "判断 2：客户问题彻底解决？",
+        tag: "闭环检验 · 防二次客诉",
+        usage: "核验业务动作是否真正到位、客户是否认可结果；若未解决或满意度偏低，自动升级给高级专家坐席继续跟进，直到真正闭环。",
+        eli5: "修完水龙头得先拧开试一下还漏不漏，如果还在滴水，立刻叫老师傅再来修彻底。",
+        boundary: "别误会：不能把“坐席回复了最后一条消息”当成解决，要以工单完结与客户反馈为准。"
+      },
+      output_b: {
+        title: "输出 B：工单归档与知识反哺",
+        tag: "结案闭环 · 越用越强",
+        usage: "工单结案后触发满意度评价，同时系统自动聚类近期人工高频解决的新问题，推送给运营一键补充进知识库，让同类问题下次能被 AI 自动解决。",
+        eli5: "这次解决了一个难题，不仅把客人送出门，还把解法教给了机器人，下次机器人就会了。",
+        boundary: "别误会：个案特批的赔付方案不要直接沉淀为通用知识，以免被恶意薅羊毛。"
+      },
+      left_governance: {
+        title: "合规风控与红线拦截（左侧竖条）",
+        tag: "风控红线 · 虚线贯穿",
+        usage: "全流程兜底防线：自动脱敏客户隐私、拦截 AI 擅自做出的违禁赔付承诺、监测到“投诉/315/律师”等高怒信号直接跳过机器人直通人工，大额退款强制主管复核。",
+        eli5: "就像游乐场的身高测量尺和安全员，越过红线的事绝对不放行。",
+        boundary: "别误会：红线规则应采用确定性的规则引擎 + 模型双保险，不能只靠单一提示词约束。"
+      },
+      bottom_infra: {
+        title: "服务质量监控与 SLA 运营底座（底部横条）",
+        tag: "运营监控 · 虚线支撑",
+        usage: "实时盯紧首响时长、排队人数、自助解决率与 CSAT 满意度，同时定期抽检 AI 幻觉率并自动聚合知识缺口，用数据驱动整个客服体系持续优化。",
+        eli5: "就像餐厅老板手里的经营报表：哪道菜上得慢、哪道菜差评多，每天看一眼就知道该改哪。",
+        boundary: "别误会：考核指标不能只盯“响应快”，必须和“一次解决率 / 满意度”绑在一起看。"
+      }
+    };
+
+    const svgEl = document.getElementById('archSvg');
+    const popover = document.getElementById('detailPopover');
+    const popTag = document.getElementById('popTag');
+    const popTitle = document.getElementById('popTitle');
+    const popUsage = document.getElementById('popUsage');
+    const popEli5 = document.getElementById('popEli5');
+    const popBoundary = document.getElementById('popBoundary');
+    const popClose = document.getElementById('popClose');
+
+    let activeNodeEl = null;
+
+    function closePopover() {
+      popover.classList.remove('open');
+      popover.setAttribute('aria-hidden', 'true');
+      if (activeNodeEl) {
+        activeNodeEl.classList.remove('is-selected');
+        activeNodeEl = null;
+      }
+    }
+
+    function openPopover(key, nodeEl) {
+      const item = NODE_DETAILS[key];
+      if (!item) return;
+      if (activeNodeEl && activeNodeEl !== nodeEl) activeNodeEl.classList.remove('is-selected');
+      activeNodeEl = nodeEl;
+      activeNodeEl.classList.add('is-selected');
+
+      popTag.textContent = item.tag;
+      popTitle.textContent = item.title;
+      popUsage.textContent = item.usage;
+      popEli5.textContent = item.eli5;
+      popBoundary.textContent = item.boundary;
+
+      popover.classList.add('open');
+      popover.setAttribute('aria-hidden', 'false');
+
+      const rect = nodeEl.getBoundingClientRect();
+      const pw = popover.offsetWidth;
+      const ph = popover.offsetHeight;
+      const margin = 14;
+
+      let left = rect.right + 14;
+      if (left + pw > window.innerWidth - margin) left = rect.left - pw - 14;
+      if (left < margin) left = Math.max(margin, (window.innerWidth - pw) / 2);
+
+      let top = rect.top + (rect.height - ph) / 2;
+      top = Math.max(margin, Math.min(window.innerHeight - ph - margin, top));
+
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+    }
+
+    document.querySelectorAll('.interactive-node').forEach((node) => {
+      node.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const key = node.getAttribute('data-node');
+        if (activeNodeEl === node && popover.classList.contains('open')) closePopover();
+        else openPopover(key, node);
+      });
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openPopover(node.getAttribute('data-node'), node);
+        }
+      });
+    });
+
+    popClose.addEventListener('click', closePopover);
+    document.addEventListener('click', (e) => {
+      if (!popover.contains(e.target) && !e.target.closest('.interactive-node')) closePopover();
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePopover(); });
+
+    function getCleanSvgString() {
+      const prevSelected = activeNodeEl;
+      if (prevSelected) prevSelected.classList.remove('is-selected');
+      const serializer = new XMLSerializer();
+      let source = serializer.serializeToString(svgEl);
+      if (prevSelected) prevSelected.classList.add('is-selected');
+      if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
+        source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+      return '<?xml version="1.0" standalone="no"?>\r\n' + source;
+    }
+
+    document.getElementById('btnDownloadSvg').addEventListener('click', () => {
+      const blob = new Blob([getCleanSvgString()], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ai-customer-service.svg';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btnDownloadPng').addEventListener('click', () => {
+      const scale = 2;
+      const svgBlob = new Blob([getCleanSvgString()], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1000 * scale;
+        canvas.height = 1320 * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'ai-customer-service_2x.png';
+        a.click();
+      };
+      img.src = url;
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('clean') === '1') document.body.classList.add('clean-mode');
+    const focusKey = params.get('focus');
+    if (focusKey) {
+      const target = document.querySelector(`[data-node="${focusKey}"]`);
+      if (target) requestAnimationFrame(() => openPopover(focusKey, target));
+    }
+  </script>
+</body>
+</html>

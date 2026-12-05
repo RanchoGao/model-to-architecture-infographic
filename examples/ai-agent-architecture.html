@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>一张架构图，看懂所有 AI Agent 智能体</title>
+  <style>
+    :root {
+      --bg-page: #f3f4f6;
+      --bg-canvas: #ffffff;
+      --text-primary: #1f2937;
+      --text-secondary: #4b5563;
+      --eli5-bg: #fef9ec;
+      --eli5-border: #d97706;
+      --eli5-ink: #5c3d08;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background: var(--bg-page);
+      color: var(--text-primary);
+      font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    body.clean-mode {
+      padding: 0;
+      background: #ffffff;
+    }
+
+    body.clean-mode .toolbar {
+      display: none !important;
+    }
+
+    body.clean-mode .canvas-wrap {
+      box-shadow: none;
+      border: none;
+      border-radius: 0;
+    }
+
+    .toolbar {
+      width: 100%;
+      max-width: 1000px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 10px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    .toolbar-info {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .toolbar-actions { display: flex; gap: 10px; }
+
+    button {
+      appearance: none;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #1f2937;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover { background: #f9fafb; border-color: #9ca3af; }
+    button.primary { background: #1f2937; border-color: #1f2937; color: #ffffff; }
+    button.primary:hover { background: #111827; }
+
+    .canvas-wrap {
+      width: 100%;
+      max-width: 1000px;
+      background: var(--bg-canvas);
+      border-radius: 16px;
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      border: 1px solid #e5e7eb;
+    }
+
+    svg#archSvg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #ffffff;
+    }
+
+    .interactive-node { cursor: pointer; transition: opacity 0.15s ease; }
+    .interactive-node:hover { opacity: 0.92; }
+    .interactive-node:focus { outline: none; }
+    .interactive-node.is-selected rect:first-of-type,
+    .interactive-node.is-selected polygon {
+      stroke-width: 2.6;
+      stroke: #1d4ed8;
+    }
+
+    .detail-popover {
+      position: fixed;
+      z-index: 1000;
+      width: min(390px, calc(100vw - 28px));
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      box-shadow: 0 18px 48px rgba(15, 23, 42, 0.16);
+      padding: 18px 20px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 0.16s ease, transform 0.16s ease;
+    }
+
+    .detail-popover.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .popover-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .popover-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1d4ed8;
+      background: #eff6ff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .popover-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: #111827;
+      line-height: 1.35;
+    }
+
+    .popover-close {
+      border: none;
+      background: #f3f4f6;
+      color: #4b5563;
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 8px;
+      font-size: 16px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .popover-section-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6b7280;
+      margin: 0 0 4px;
+    }
+
+    .popover-usage {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: #1f2937;
+    }
+
+    .popover-eli5 {
+      background: var(--eli5-bg);
+      border-left: 3px solid var(--eli5-border);
+      border-radius: 8px;
+      padding: 11px 13px;
+      margin-bottom: 10px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--eli5-ink);
+    }
+
+    .popover-eli5 strong { display: block; margin-bottom: 3px; font-size: 12.5px; }
+
+    .popover-boundary {
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: #4b5563;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 9px 12px;
+      margin: 0;
+    }
+
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .toolbar, .detail-popover { display: none !important; }
+      .canvas-wrap { box-shadow: none; border: none; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-info">
+      <span class="badge">案例 01 · AI 工程</span>
+      <span>点击图中任意模块、菱形或支撑层，可查看<strong>补充说明 + 🧸 5岁版解释</strong>；导出时仅输出纯净画布</span>
+    </div>
+    <div class="toolbar-actions">
+      <button id="btnDownloadSvg">下载 SVG</button>
+      <button id="btnDownloadPng" class="primary">导出 2x 高清 PNG</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrap">
+    <svg id="archSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1320" width="1000" height="1320">
+      <defs>
+        <style>
+          .title { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 26px; font-weight: 800; fill: #111827; }
+          .subtitle { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 13.5px; font-weight: 400; fill: #4b5563; }
+          .card-title { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 15.5px; font-weight: 700; fill: #111827; }
+          .sub-title { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 12.5px; font-weight: 700; fill: #1f2937; }
+          .sub-desc { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 11.5px; font-weight: 400; fill: #4b5563; }
+          .v-label { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 700; fill: #ffffff; text-anchor: middle; }
+          .diamond-text { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 700; fill: #92400e; text-anchor: middle; }
+          .edge-label { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 11.5px; font-weight: 700; fill: #374151; text-anchor: middle; }
+          .legend-text { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 11.5px; fill: #4b5563; }
+          .pill-text { font-family: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif; font-size: 13px; font-weight: 700; fill: #1f2937; text-anchor: middle; }
+        </style>
+        <filter id="cardShadow" x="-6%" y="-6%" width="112%" height="114%">
+          <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.06" />
+        </filter>
+        <marker id="arrow-solid" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#475569" />
+        </marker>
+        <marker id="arrow-dashed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#9ca3af" />
+        </marker>
+        <marker id="arrow-feedback" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 1 1.5 L 9 5 L 1 8.5 z" fill="#d97706" />
+        </marker>
+      </defs>
+
+      <rect x="0" y="0" width="1000" height="1320" fill="#ffffff" />
+
+      <!-- 元信息 -->
+      <text x="36" y="54" class="title">一张架构图，看懂所有 AI Agent 智能体</text>
+      <text x="36" y="82" class="subtitle">从用户指令到自主规划、记忆检索、工具执行与反思迭代的通用智能体工程架构</text>
+
+      <g transform="translate(682, 92)">
+        <line x1="0" y1="8" x2="28" y2="8" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+        <text x="36" y="12" class="legend-text">主控制 / 数据流</text>
+        <line x1="136" y1="8" x2="164" y2="8" stroke="#9ca3af" stroke-width="1.6" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" />
+        <text x="172" y="12" class="legend-text">安全 / 观测支撑</text>
+      </g>
+      <line x1="36" y1="112" x2="964" y2="112" stroke="#e5e7eb" stroke-width="1" />
+
+      <!-- 左侧全局治理竖条 -->
+      <g id="layer-left-governance" class="interactive-node" data-node="left_governance" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="36" y="136" width="118" height="984" rx="12" ry="12" fill="#ffffff" stroke="#fed7aa" stroke-width="1.5" />
+        <path d="M 48 136 L 68 136 L 68 1120 L 48 1120 Q 36 1120 36 1108 L 36 148 Q 36 136 48 136 Z" fill="#ea580c" />
+        <text x="52" y="520" class="v-label">
+          <tspan x="52" dy="0">安</tspan>
+          <tspan x="52" dy="22">全</tspan>
+          <tspan x="52" dy="22">护</tspan>
+          <tspan x="52" dy="22">栏</tspan>
+          <tspan x="52" dy="22">与</tspan>
+          <tspan x="52" dy="22">权</tspan>
+          <tspan x="52" dy="22">限</tspan>
+          <tspan x="52" dy="22">治</tspan>
+          <tspan x="52" dy="22">理</tspan>
+        </text>
+
+        <rect x="76" y="198" width="70" height="114" rx="8" fill="#fff7ed" />
+        <text x="111" y="226" class="sub-title" text-anchor="middle">输入输出</text>
+        <text x="111" y="244" class="sub-title" text-anchor="middle">安全护栏</text>
+        <text x="111" y="268" class="sub-desc" text-anchor="middle">防提示注入</text>
+        <text x="111" y="285" class="sub-desc" text-anchor="middle">敏感词过滤</text>
+        <text x="111" y="302" class="sub-desc" text-anchor="middle">隐私脱敏</text>
+
+        <rect x="76" y="366" width="70" height="114" rx="8" fill="#fff7ed" />
+        <text x="111" y="394" class="sub-title" text-anchor="middle">最小权限</text>
+        <text x="111" y="412" class="sub-title" text-anchor="middle">边界控制</text>
+        <text x="111" y="436" class="sub-desc" text-anchor="middle">工具白名单</text>
+        <text x="111" y="453" class="sub-desc" text-anchor="middle">读写隔离</text>
+        <text x="111" y="470" class="sub-desc" text-anchor="middle">凭证托管</text>
+
+        <rect x="76" y="676" width="70" height="114" rx="8" fill="#fff7ed" />
+        <text x="111" y="704" class="sub-title" text-anchor="middle">高危动作</text>
+        <text x="111" y="722" class="sub-title" text-anchor="middle">人工审批</text>
+        <text x="111" y="746" class="sub-desc" text-anchor="middle">HITL 确认</text>
+        <text x="111" y="763" class="sub-desc" text-anchor="middle">沙箱隔离</text>
+        <text x="111" y="780" class="sub-desc" text-anchor="middle">操作可回滚</text>
+
+        <rect x="76" y="858" width="70" height="114" rx="8" fill="#fff7ed" />
+        <text x="111" y="886" class="sub-title" text-anchor="middle">防死循环</text>
+        <text x="111" y="904" class="sub-title" text-anchor="middle">熔断机制</text>
+        <text x="111" y="928" class="sub-desc" text-anchor="middle">最大步数</text>
+        <text x="111" y="945" class="sub-desc" text-anchor="middle">超时兜底</text>
+        <text x="111" y="962" class="sub-desc" text-anchor="middle">预算上限</text>
+      </g>
+
+      <!-- 入口输入 -->
+      <g id="node-input" filter="url(#cardShadow)">
+        <rect x="235" y="136" width="320" height="40" rx="20" ry="20" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5" />
+        <text x="395" y="161" class="pill-text">输入：用户目标 / 定时事件 / 外部 Webhook</text>
+      </g>
+
+      <!-- 模块 1：感知接入 -->
+      <g id="card-1" class="interactive-node" data-node="card_1" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="190" y="202" width="410" height="126" rx="12" ry="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" />
+        <path d="M 202 202 L 222 202 L 222 328 L 202 328 Q 190 328 190 316 L 190 214 Q 190 202 202 202 Z" fill="#64748b" />
+        <text x="206" y="242" class="v-label">
+          <tspan x="206" dy="0">感</tspan>
+          <tspan x="206" dy="18">知</tspan>
+          <tspan x="206" dy="18">接</tspan>
+          <tspan x="206" dy="18">入</tspan>
+        </text>
+        <g transform="translate(234, 214)" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="10" cy="10" r="7" />
+          <circle cx="10" cy="10" r="2.5" />
+        </g>
+        <text x="262" y="230" class="card-title">1. 感知层与上下文装配</text>
+
+        <rect x="234" y="242" width="172" height="34" rx="7" fill="#f1f5f9" />
+        <text x="244" y="263" class="sub-title">多模态解析</text>
+        <text x="316" y="263" class="sub-desc">文本/图/文件</text>
+
+        <rect x="414" y="242" width="174" height="34" rx="7" fill="#f1f5f9" />
+        <text x="424" y="263" class="sub-title">环境感知</text>
+        <text x="480" y="263" class="sub-desc">时间/身份/状态</text>
+
+        <rect x="234" y="284" width="354" height="32" rx="7" fill="#f1f5f9" />
+        <text x="244" y="304" class="sub-title">Prompt 装配：</text>
+        <text x="330" y="304" class="sub-desc">系统角色指令 + 可用工具清单 + 当前任务</text>
+      </g>
+
+      <!-- 模块 2：推理引擎 -->
+      <g id="card-2" class="interactive-node" data-node="card_2" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="190" y="356" width="410" height="148" rx="12" ry="12" fill="#ffffff" stroke="#bfdbfe" stroke-width="1.5" />
+        <path d="M 202 356 L 222 356 L 222 504 L 202 504 Q 190 504 190 492 L 190 368 Q 190 356 202 356 Z" fill="#2563eb" />
+        <text x="206" y="406" class="v-label">
+          <tspan x="206" dy="0">推</tspan>
+          <tspan x="206" dy="18">理</tspan>
+          <tspan x="206" dy="18">中</tspan>
+          <tspan x="206" dy="18">枢</tspan>
+        </text>
+        <g transform="translate(234, 368)" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="14" height="14" rx="3" />
+          <path d="M 7 10 h 6 M 10 7 v 6" />
+        </g>
+        <text x="262" y="384" class="card-title">2. 大模型推理引擎（LLM Core）</text>
+
+        <rect x="234" y="396" width="354" height="28" rx="7" fill="#eff6ff" />
+        <text x="244" y="414" class="sub-title">意图理解与推理：</text>
+        <text x="346" y="414" class="sub-desc">结合上下文评估当前信息是否充足</text>
+
+        <rect x="234" y="430" width="354" height="28" rx="7" fill="#eff6ff" />
+        <text x="244" y="448" class="sub-title">思维链决策：</text>
+        <text x="322" y="448" class="sub-desc">决定直接回复、查记忆，还是调用外部工具</text>
+
+        <rect x="234" y="464" width="354" height="28" rx="7" fill="#eff6ff" />
+        <text x="244" y="482" class="sub-title">反思修正：</text>
+        <text x="310" y="482" class="sub-desc">吸收工具报错与观察结果，动态调整策略</text>
+      </g>
+
+      <!-- 模块 3：记忆系统 -->
+      <g id="card-3" class="interactive-node" data-node="card_3" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="668" y="356" width="296" height="148" rx="12" ry="12" fill="#ffffff" stroke="#99f6e4" stroke-width="1.5" />
+        <path d="M 680 356 L 700 356 L 700 504 L 680 504 Q 668 504 668 492 L 668 368 Q 668 356 680 356 Z" fill="#0d9488" />
+        <text x="684" y="406" class="v-label">
+          <tspan x="684" dy="0">记</tspan>
+          <tspan x="684" dy="18">忆</tspan>
+          <tspan x="684" dy="18">系</tspan>
+          <tspan x="684" dy="18">统</tspan>
+        </text>
+        <g transform="translate(712, 368)" fill="none" stroke="#0d9488" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <ellipse cx="10" cy="6" rx="6.5" ry="2.8" />
+          <path d="M 3.5 6 v 8 c 0 1.5 2.9 2.8 6.5 2.8 s 6.5 -1.3 6.5 -2.8 v -8" />
+        </g>
+        <text x="738" y="384" class="card-title">3. 短期与长期记忆</text>
+
+        <rect x="712" y="396" width="240" height="28" rx="7" fill="#f0fdfa" />
+        <text x="722" y="414" class="sub-title">短期记忆：</text>
+        <text x="784" y="414" class="sub-desc">当前对话与多步中间状态</text>
+
+        <rect x="712" y="430" width="240" height="28" rx="7" fill="#f0fdfa" />
+        <text x="722" y="448" class="sub-title">长期知识：</text>
+        <text x="784" y="448" class="sub-desc">向量库 RAG + 业务文档</text>
+
+        <rect x="712" y="464" width="240" height="28" rx="7" fill="#f0fdfa" />
+        <text x="722" y="482" class="sub-title">经验沉淀：</text>
+        <text x="784" y="482" class="sub-desc">用户偏好与历史成功路径</text>
+      </g>
+
+      <!-- 菱形判断 1 -->
+      <g id="diamond-1" class="interactive-node" data-node="diamond_1" tabindex="0" role="button" filter="url(#cardShadow)">
+        <polygon points="395,534 505,578 395,622 285,578" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" />
+        <text x="395" y="574" class="diamond-text">能否直接</text>
+        <text x="395" y="592" class="diamond-text">回答？</text>
+      </g>
+
+      <!-- 输出 A -->
+      <g id="output-a" class="interactive-node" data-node="output_a" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="668" y="532" width="296" height="92" rx="12" ry="12" fill="#f8fafc" stroke="#2563eb" stroke-width="1.8" />
+        <text x="686" y="558" class="card-title" fill="#1d4ed8">输出 A：快速直接回复</text>
+        <text x="686" y="582" class="sub-desc">• 无需调用外部工具，低延迟直接返回答案</text>
+        <text x="686" y="604" class="sub-desc">• 典型场景：常识问答、润色总结、代码解释</text>
+      </g>
+
+      <!-- 模块 4：规划编排 -->
+      <g id="card-4" class="interactive-node" data-node="card_4" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="190" y="662" width="410" height="148" rx="12" ry="12" fill="#ffffff" stroke="#ddd6fe" stroke-width="1.5" />
+        <path d="M 202 662 L 222 662 L 222 810 L 202 810 Q 190 810 190 798 L 190 674 Q 190 662 202 662 Z" fill="#7c3aed" />
+        <text x="206" y="712" class="v-label">
+          <tspan x="206" dy="0">规</tspan>
+          <tspan x="206" dy="18">划</tspan>
+          <tspan x="206" dy="18">编</tspan>
+          <tspan x="206" dy="18">排</tspan>
+        </text>
+        <g transform="translate(234, 674)" fill="none" stroke="#7c3aed" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M 4 6 h 12 M 4 10 h 8 M 4 14 h 10" />
+        </g>
+        <text x="262" y="690" class="card-title">4. 任务规划与步骤拆解（Planning）</text>
+
+        <rect x="234" y="702" width="354" height="28" rx="7" fill="#f5f3ff" />
+        <text x="244" y="720" class="sub-title">子任务拆解：</text>
+        <text x="322" y="720" class="sub-desc">将复杂目标拆为有序或可并行的子步骤</text>
+
+        <rect x="234" y="736" width="354" height="28" rx="7" fill="#f5f3ff" />
+        <text x="244" y="754" class="sub-title">工具路由：</text>
+        <text x="310" y="754" class="sub-desc">从工具集挑选最匹配接口并生成结构化参数</text>
+
+        <rect x="234" y="770" width="354" height="28" rx="7" fill="#f5f3ff" />
+        <text x="244" y="788" class="sub-title">多智能体委派：</text>
+        <text x="334" y="788" class="sub-desc">必要时将专项任务派发给 Subagent</text>
+      </g>
+
+      <!-- 模块 5：工具执行 -->
+      <g id="card-5" class="interactive-node" data-node="card_5" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="190" y="844" width="410" height="148" rx="12" ry="12" fill="#ffffff" stroke="#bbf7d0" stroke-width="1.5" />
+        <path d="M 202 844 L 222 844 L 222 992 L 202 992 Q 190 992 190 980 L 190 856 Q 190 844 202 844 Z" fill="#16a34a" />
+        <text x="206" y="894" class="v-label">
+          <tspan x="206" dy="0">行</tspan>
+          <tspan x="206" dy="18">动</tspan>
+          <tspan x="206" dy="18">执</tspan>
+          <tspan x="206" dy="18">行</tspan>
+        </text>
+        <g transform="translate(234, 856)" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="6,4 16,10 6,16" />
+        </g>
+        <text x="262" y="872" class="card-title">5. 工具调用与环境执行（Action）</text>
+
+        <rect x="234" y="884" width="354" height="28" rx="7" fill="#f0fdf4" />
+        <text x="244" y="902" class="sub-title">外部工具 / MCP：</text>
+        <text x="342" y="902" class="sub-desc">联网搜索、数据库查询、业务 API 调用</text>
+
+        <rect x="234" y="918" width="354" height="28" rx="7" fill="#f0fdf4" />
+        <text x="244" y="936" class="sub-title">代码与文件沙箱：</text>
+        <text x="344" y="936" class="sub-desc">安全执行脚本、读写文件、运行测试</text>
+
+        <rect x="234" y="952" width="354" height="28" rx="7" fill="#f0fdf4" />
+        <text x="244" y="970" class="sub-title">观察结果回传：</text>
+        <text x="334" y="970" class="sub-desc">将执行输出或报错信息标准化回传推理层</text>
+      </g>
+
+      <!-- 右侧核心注释 -->
+      <g id="side-note">
+        <rect x="698" y="694" width="266" height="198" rx="12" ry="12" fill="#fffbeb" stroke="#fde68a" stroke-width="1.2" stroke-dasharray="5,4" />
+        <text x="716" y="722" class="sub-title" fill="#92400e">Agent 与普通聊天的本质区别</text>
+        <text x="716" y="748" class="sub-desc" fill="#78350f">1. 有手有脚：不止动嘴生成文字，</text>
+        <text x="730" y="766" class="sub-desc" fill="#78350f">还能调工具改变真实外部状态。</text>
+        <text x="716" y="794" class="sub-desc" fill="#78350f">2. 自治闭环：执行结果会回流给大</text>
+        <text x="730" y="812" class="sub-desc" fill="#78350f">模型，未完成则自主纠偏继续试。</text>
+        <text x="716" y="840" class="sub-desc" fill="#78350f">3. 必须带刹车：没有护栏和最大步</text>
+        <text x="730" y="858" class="sub-desc" fill="#78350f">数限制的 Agent 绝不能直接上线。</text>
+      </g>
+
+      <!-- 菱形判断 2 -->
+      <g id="diamond-2" class="interactive-node" data-node="diamond_2" tabindex="0" role="button" filter="url(#cardShadow)">
+        <polygon points="395,1026 505,1070 395,1114 285,1070" fill="#fef3c7" stroke="#d97706" stroke-width="1.8" />
+        <text x="395" y="1066" class="diamond-text">任务目标</text>
+        <text x="395" y="1084" class="diamond-text">已完成？</text>
+      </g>
+
+      <!-- 输出 B -->
+      <g id="output-b" class="interactive-node" data-node="output_b" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="668" y="1024" width="296" height="92" rx="12" ry="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8" />
+        <text x="686" y="1050" class="card-title" fill="#15803d">输出 B：汇总交付并沉淀记忆</text>
+        <text x="686" y="1074" class="sub-desc">• 交付最终结果、文件产物或业务执行回执</text>
+        <text x="686" y="1096" class="sub-desc">• 将有效经验异步写入长期记忆库</text>
+      </g>
+
+      <!-- 底部全局支撑横条 -->
+      <g id="layer-bottom-infra" class="interactive-node" data-node="bottom_infra" tabindex="0" role="button" filter="url(#cardShadow)">
+        <rect x="36" y="1164" width="928" height="118" rx="12" ry="12" fill="#ffffff" stroke="#fed7aa" stroke-width="1.5" />
+        <path d="M 48 1164 L 952 1164 Q 964 1164 964 1176 L 964 1196 L 36 1196 L 36 1176 Q 36 1164 48 1164 Z" fill="#b45309" />
+        <text x="500" y="1185" class="v-label">可观测性与工程底座层（Observability, Eval &amp; Infrastructure）</text>
+
+        <rect x="52" y="1208" width="214" height="60" rx="8" fill="#fef6ee" />
+        <text x="64" y="1230" class="sub-title">全链路 Trace 追踪</text>
+        <text x="64" y="1250" class="sub-desc">记录每步 Prompt / 工具入参与耗时</text>
+
+        <rect x="280" y="1208" width="214" height="60" rx="8" fill="#fef6ee" />
+        <text x="292" y="1230" class="sub-title">Token 与成本监控</text>
+        <text x="292" y="1250" class="sub-desc">实时统计调用费用与缓存命中率</text>
+
+        <rect x="508" y="1208" width="214" height="60" rx="8" fill="#fef6ee" />
+        <text x="520" y="1230" class="sub-title">自动化评测（Eval）</text>
+        <text x="520" y="1250" class="sub-desc">回归测试任务成功率与幻觉率</text>
+
+        <rect x="736" y="1208" width="212" height="60" rx="8" fill="#fef6ee" />
+        <text x="748" y="1230" class="sub-title">模型路由与降级</text>
+        <text x="748" y="1250" class="sub-desc">多模型容灾切换与限流重试</text>
+      </g>
+
+      <!-- 主流程连线 -->
+      <line x1="395" y1="176" x2="395" y2="200" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <line x1="395" y1="328" x2="395" y2="354" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <line x1="602" y1="430" x2="666" y2="430" stroke="#0d9488" stroke-width="1.8" marker-start="url(#arrow-solid)" marker-end="url(#arrow-solid)" />
+      <rect x="610" y="407" width="48" height="18" rx="4" fill="#ffffff" />
+      <text x="634" y="420" class="edge-label" fill="#0d9488">读写记忆</text>
+
+      <line x1="395" y1="504" x2="395" y2="532" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <line x1="505" y1="578" x2="666" y2="578" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <rect x="564" y="566" width="32" height="22" rx="11" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1" />
+      <text x="580" y="581" class="edge-label" fill="#1d4ed8">是</text>
+
+      <line x1="395" y1="622" x2="395" y2="660" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <rect x="336" y="630" width="118" height="20" rx="10" fill="#f5f3ff" stroke="#ddd6fe" stroke-width="1" />
+      <text x="395" y="644" class="edge-label" fill="#6d28d9">否 · 需工具协作</text>
+
+      <line x1="395" y1="810" x2="395" y2="842" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <line x1="395" y1="992" x2="395" y2="1024" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <line x1="505" y1="1070" x2="666" y2="1070" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-solid)" />
+      <rect x="564" y="1058" width="32" height="22" rx="11" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1" />
+      <text x="580" y="1073" class="edge-label" fill="#15803d">是</text>
+
+      <!-- 反思循环反馈箭头 -->
+      <path d="M 450 1048 L 634 1048 Q 646 1048 646 1036 L 646 472 Q 646 460 634 460 L 602 460"
+            fill="none" stroke="#d97706" stroke-width="1.8" marker-end="url(#arrow-feedback)" />
+      <rect x="614" y="758" width="66" height="40" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1" />
+      <text x="647" y="775" class="edge-label" fill="#b45309">否 · 反思</text>
+      <text x="647" y="791" class="edge-label" fill="#b45309">继续循环</text>
+
+      <!-- 全局约束与底座虚线 -->
+      <line x1="154" y1="265" x2="188" y2="265" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" />
+      <line x1="154" y1="430" x2="188" y2="430" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" />
+      <line x1="154" y1="736" x2="188" y2="736" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" />
+      <line x1="154" y1="918" x2="188" y2="918" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" />
+      <line x1="395" y1="1164" x2="395" y2="1116" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" />
+      <line x1="816" y1="1164" x2="816" y2="1118" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4,3" marker-end="url(#arrow-dashed)" />
+      <rect x="774" y="1130" width="84" height="20" rx="6" fill="#ffffff" />
+      <text x="816" y="1144" class="edge-label" fill="#b45309">监控与评测</text>
+    </svg>
+  </div>
+
+  <div id="detailPopover" class="detail-popover" role="dialog" aria-modal="false" aria-hidden="true">
+    <div class="popover-header">
+      <div>
+        <span id="popTag" class="popover-tag">分类</span>
+        <h3 id="popTitle" class="popover-title">标题</h3>
+      </div>
+      <button id="popClose" class="popover-close" aria-label="关闭">×</button>
+    </div>
+    <p class="popover-section-label">补充使用说明</p>
+    <p id="popUsage" class="popover-usage"></p>
+    <div class="popover-eli5">
+      <strong>🧸 5岁版（ELI5）</strong>
+      <span id="popEli5"></span>
+    </div>
+    <p id="popBoundary" class="popover-boundary"></p>
+  </div>
+
+  <script>
+    const NODE_DETAILS = {
+      card_1: {
+        title: "1. 感知层与上下文装配",
+        tag: "感知接入 · 入口层",
+        usage: "把用户发来的文字、图片、附件，加上系统指令（System Prompt）、当前时间和可用工具说明书，统一打包成大模型能看懂的结构化上下文。",
+        eli5: "就像大厨进厨房前，帮手把菜单、食材和锅铲清单整整齐齐摆在案板上，大厨一抬头就能开干。",
+        boundary: "别误会：上下文不是塞得越多越好，垃圾信息过多会分散模型注意力，导致决策质量下降。"
+      },
+      card_2: {
+        title: "2. 大模型推理引擎（LLM Core）",
+        tag: "推理中枢 · 大脑",
+        usage: "整个 Agent 的决策中心。它根据当前上下文和记忆判断“我现在信息够不够、下一步该直接回答还是调用哪个工具”，并在工具报错时做反思修正。",
+        eli5: "就是整个机器人团队的“总指挥官”，负责动脑筋看局势、发指令，而不是自己去拧每一颗螺丝。",
+        boundary: "别误会：大模型本身是无状态且不能直接联网或改文件的，它只能输出“建议调用某工具”的指令。"
+      },
+      card_3: {
+        title: "3. 短期与长期记忆",
+        tag: "记忆系统 · 知识底座",
+        usage: "短期记忆保存在当前会话窗口中（记录刚才聊了什么、工具刚返回了什么）；长期记忆则存放在向量库或文件中，按需通过 RAG 检索召回，解决跨会话遗忘问题。",
+        eli5: "短期记忆是你手里拿着的草稿纸，长期记忆是你身后一整排贴满标签的档案柜。",
+        boundary: "别误会：把所有历史记录都塞进长期记忆未必有用，检索不准反而会把旧的过时信息带进来干扰判断。"
+      },
+      diamond_1: {
+        title: "判断 1：能否直接回答？",
+        tag: "分流节点 · 成本与延迟控制",
+        usage: "判断当前问题靠模型已有知识和上下文能否直接解决。能直接答就走快速通道省钱省时间；需要查实时数据、改文件或操作业务系统，才启动规划和工具链路。",
+        eli5: "问“1+1 等于几”直接张嘴答就行；问“今天北京下不下雨”就得先掏手机查天气预报。",
+        boundary: "别误会：不要把所有简单问答都强行拉进多步 Agent 循环，否则延迟和 Token 费用会翻几倍。"
+      },
+      output_a: {
+        title: "输出 A：快速直接回复",
+        tag: "直出通道 · 低延迟",
+        usage: "跳过规划与工具调用，由推理引擎直接生成自然语言结果返回给用户，适合纯知识问答、文案润色、代码解释等不需要外部数据的场景。",
+        eli5: "就像柜台问路，工作人员直接指给你看，不用填表排队。",
+        boundary: "别误会：直出通道依赖模型训练时的静态知识，对实时事实容易产生幻觉。"
+      },
+      card_4: {
+        title: "4. 任务规划与步骤拆解（Planning）",
+        tag: "规划编排 · 拆解策略",
+        usage: "面对复杂目标时，把大任务拆成可执行的步骤序列（或并行子任务），并为每一步匹配最合适的工具与参数格式；超复杂任务可委派给专职子智能体。",
+        eli5: "想做一顿火锅，先列好清单：买菜 → 洗菜 → 烧锅底 → 下肉，一步步来不会手忙脚乱。",
+        boundary: "别误会：规划不是一成不变的死计划，真实执行中经常要根据上一步的结果动态重排。"
+      },
+      card_5: {
+        title: "5. 工具调用与环境执行（Action）",
+        tag: "行动执行 · 手与脚",
+        usage: "真正与外部世界交互的层：解析大模型生成的 JSON 参数，调用搜索引擎、数据库、MCP 服务或代码沙箱，并把执行结果或错误信息原样回传给推理引擎。",
+        eli5: "指挥官说“去查一下库存”，这一层就是真正跑去仓库数箱子、再把数字报回来的执行员。",
+        boundary: "别误会：工具接口的错误提示必须写清楚，晦涩的报错会让大模型陷入重复试错。"
+      },
+      diamond_2: {
+        title: "判断 2：任务目标已完成？",
+        tag: "自治闭环 · ReAct 循环",
+        usage: "拿到工具执行结果后，检查是否已经满足用户的最终目标。如果还缺信息或执行失败，就沿橙色反馈回路把观察结果送回推理中枢，继续下一轮思考与行动。",
+        eli5: "烤蛋糕时间到了先拿牙签扎一下：要是还粘牙签（没熟），就放回烤箱再烤五分钟，直到烤透为止。",
+        boundary: "别误会：这个循环必须配合“最大步数上限”，否则遇到无解任务会一直循环烧光 Token。"
+      },
+      output_b: {
+        title: "输出 B：汇总交付并沉淀记忆",
+        tag: "闭环交付 · 经验回流",
+        usage: "将多步工具调用得到的零散结果整合成清晰结论或文件产物交付给用户，同时把有价值的偏好、规则或成功经验异步写入长期记忆，让 Agent 越用越顺手。",
+        eli5: "事情办妥了交一份干净的成绩单，顺手把这次学到的窍门记进笔记本，下次直接用。",
+        boundary: "别误会：写入长期记忆前要做去重和提炼，不要把原始冗长日志直接存进去。"
+      },
+      left_governance: {
+        title: "安全护栏与权限治理（左侧竖条）",
+        tag: "全局治理层 · 虚线贯穿",
+        usage: "贯穿整个智能体生命周期的安全防线：入口防提示词注入，工具层实行最小权限与沙箱隔离，涉及删数据/转账/发邮件等高危动作强制人工确认（HITL），并用最大步数防死循环。",
+        eli5: "就像给一辆自动驾驶汽车装上安全带、限速器和紧急刹车，再聪明也绝不能乱闯红灯。",
+        boundary: "别误会：安全护栏必须写在代码/网关层强制执行，不能只靠 Prompt 里口头叮嘱“请你遵守安全”。"
+      },
+      bottom_infra: {
+        title: "可观测性与工程底座层（底部横条）",
+        tag: "工程底座 · 虚线支撑",
+        usage: "生产级 Agent 不可或缺的底层基建：用 Trace 记录每一次思考和工具入参方便排错，实时监控 Token 成本，靠 Eval 评测集防止改坏效果，并支持多模型故障降级。",
+        eli5: "就像飞机的黑匣子和仪表盘：平时看不见，但只要一抖动，看一眼就能知道哪里出了问题。",
+        boundary: "别误会：没有 Trace 和 Eval 的 Agent 很难持续迭代，往往“修好一个问题又改坏三个问题”。"
+      }
+    };
+
+    const svgEl = document.getElementById('archSvg');
+    const popover = document.getElementById('detailPopover');
+    const popTag = document.getElementById('popTag');
+    const popTitle = document.getElementById('popTitle');
+    const popUsage = document.getElementById('popUsage');
+    const popEli5 = document.getElementById('popEli5');
+    const popBoundary = document.getElementById('popBoundary');
+    const popClose = document.getElementById('popClose');
+
+    let activeNodeEl = null;
+
+    function closePopover() {
+      popover.classList.remove('open');
+      popover.setAttribute('aria-hidden', 'true');
+      if (activeNodeEl) {
+        activeNodeEl.classList.remove('is-selected');
+        activeNodeEl = null;
+      }
+    }
+
+    function openPopover(key, nodeEl) {
+      const item = NODE_DETAILS[key];
+      if (!item) return;
+
+      if (activeNodeEl && activeNodeEl !== nodeEl) {
+        activeNodeEl.classList.remove('is-selected');
+      }
+      activeNodeEl = nodeEl;
+      activeNodeEl.classList.add('is-selected');
+
+      popTag.textContent = item.tag;
+      popTitle.textContent = item.title;
+      popUsage.textContent = item.usage;
+      popEli5.textContent = item.eli5;
+      popBoundary.textContent = item.boundary;
+
+      popover.classList.add('open');
+      popover.setAttribute('aria-hidden', 'false');
+
+      const rect = nodeEl.getBoundingClientRect();
+      const pw = popover.offsetWidth;
+      const ph = popover.offsetHeight;
+      const margin = 14;
+
+      let left = rect.right + 14;
+      if (left + pw > window.innerWidth - margin) {
+        left = rect.left - pw - 14;
+      }
+      if (left < margin) {
+        left = Math.max(margin, (window.innerWidth - pw) / 2);
+      }
+
+      let top = rect.top + (rect.height - ph) / 2;
+      top = Math.max(margin, Math.min(window.innerHeight - ph - margin, top));
+
+      popover.style.left = `${left}px`;
+      popover.style.top = `${top}px`;
+    }
+
+    document.querySelectorAll('.interactive-node').forEach((node) => {
+      node.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const key = node.getAttribute('data-node');
+        if (activeNodeEl === node && popover.classList.contains('open')) {
+          closePopover();
+        } else {
+          openPopover(key, node);
+        }
+      });
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openPopover(node.getAttribute('data-node'), node);
+        }
+      });
+    });
+
+    popClose.addEventListener('click', closePopover);
+    document.addEventListener('click', (e) => {
+      if (!popover.contains(e.target) && !e.target.closest('.interactive-node')) {
+        closePopover();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closePopover();
+    });
+
+    function getCleanSvgString() {
+      const prevSelected = activeNodeEl;
+      if (prevSelected) prevSelected.classList.remove('is-selected');
+      const serializer = new XMLSerializer();
+      let source = serializer.serializeToString(svgEl);
+      if (prevSelected) prevSelected.classList.add('is-selected');
+      if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
+        source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+      return '<?xml version="1.0" standalone="no"?>\r\n' + source;
+    }
+
+    document.getElementById('btnDownloadSvg').addEventListener('click', () => {
+      const blob = new Blob([getCleanSvgString()], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'ai-agent-architecture.svg';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btnDownloadPng').addEventListener('click', () => {
+      const scale = 2;
+      const svgBlob = new Blob([getCleanSvgString()], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1000 * scale;
+        canvas.height = 1320 * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'ai-agent-architecture_2x.png';
+        a.click();
+      };
+      img.src = url;
+    });
+
+    // 支持无侵入 URL 参数便于自动化预览截图
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('clean') === '1') {
+      document.body.classList.add('clean-mode');
+    }
+    const focusKey = params.get('focus');
+    if (focusKey) {
+      const target = document.querySelector(`[data-node="${focusKey}"]`);
+      if (target) {
+        requestAnimationFrame(() => openPopover(focusKey, target));
+      }
+    }
+  </script>
+</body>
+</html>
