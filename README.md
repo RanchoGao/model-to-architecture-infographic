@@ -22,13 +22,9 @@
 
 可直接下载并在浏览器双击打开体验示例：[examples/demo.html](./examples/demo.html)
 
-<!--
-放好截图后取消下方注释即可在 GitHub 首页直接展示：
-
 | 纯净静态架构图（一键导出 2x PNG） | 点击模块查看补充说明 + 🧸 ELI5 浮层 |
 | :---: | :---: |
 | ![纯净静态架构图](./examples/preview-static.png) | ![点击查看 ELI5 浮层](./examples/preview-eli5.png) |
--->
 
 ---
 
